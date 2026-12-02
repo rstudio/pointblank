@@ -278,3 +278,30 @@ test_that("is_exact = FALSE catches wrong types on logical columns in pipeline (
     data.frame(a = 1:2, b = rep(TRUE, 2))
   )
 })
+
+test_that("is_exact = FALSE requires columns with NULL types (#645)", {
+
+  tbl <- data.frame(a = 1:2, b = letters[1:2])
+  schema <- col_schema(a = "integer", b = NULL)
+
+  expect_error(
+    col_schema_match(tbl["a"], schema, is_exact = FALSE),
+    "Failure to validate that column schemas match"
+  )
+  expect_identical(col_schema_match(tbl, schema, is_exact = FALSE), tbl)
+
+  expect_false(
+    test_col_schema_match(tbl["a"], schema, complete = FALSE, is_exact = FALSE)
+  )
+
+  tbl_reordered <- tbl[c("b", "a")]
+
+  expect_error(
+    col_schema_match(tbl_reordered, schema, is_exact = FALSE),
+    "Failure to validate that column schemas match"
+  )
+  expect_identical(
+    col_schema_match(tbl_reordered, schema, in_order = FALSE, is_exact = FALSE),
+    tbl_reordered
+  )
+})

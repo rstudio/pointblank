@@ -2671,10 +2671,6 @@ interrogate_col_schema_match <- function(
 
     class(table_schema_y) <- class(table_schema_x)
 
-    if (complete && length(table_schema_y) < length(table_schema_x)) {
-      return(dplyr::tibble(pb_is_good_ = FALSE))
-    }
-
     if (!in_order) {
 
       table_schema_x <-
@@ -2706,6 +2702,10 @@ interrogate_col_schema_match <- function(
 
     if (!is_exact) {
 
+      if (!identical(names(table_schema_x), names(table_schema_y))) {
+        return(dplyr::tibble(pb_is_good_ = FALSE))
+      }
+
       # Check that matching between the reference schema (x) and
       # the user-defined schema (y) occurs with looser matching
       # of types for each column
@@ -2713,12 +2713,6 @@ interrogate_col_schema_match <- function(
       unit_results <- c()
 
       for (i in seq_along(table_schema_y)) {
-
-        unit_results <-
-          c(
-            unit_results,
-            names(table_schema_y[i]) == names(table_schema_x[i])
-          )
 
         unit_results <-
           c(
